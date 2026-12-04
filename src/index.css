@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light only;
+  }
+
+  body {
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background-color: #FBF0F1;
+    color: #7C1220;
+    overflow-x: hidden;
+  }
+}
+
+.gld-cinzel {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+.gld-script {
+  font-family: "Cookie", cursive;
+}
+
+.font-arabic {
+  font-family: "Amiri", serif;
+}
+
+/* Precision Royal Crimson color-grading transforms for the cloned golden video & ornamental assets */
+.crimson-video {
+  filter: hue-rotate(-46deg) saturate(1.75) brightness(0.97) contrast(1.04);
+}
+
+.crimson-arch {
+  filter: hue-rotate(-46deg) saturate(2.15) brightness(1.01) contrast(1.05);
+  mix-blend-mode: multiply;
+}
+
+.crimson-ornament {
+  filter: sepia(1) hue-rotate(-52deg) saturate(3.2) brightness(0.68) contrast(1.16);
+}
+
+.crimson-floral {
+  filter: sepia(0.32) hue-rotate(-50deg) saturate(2.45) brightness(0.88) contrast(1.08);
+}
+
+.crimson-rose-traveler {
+  filter: sepia(0.45) hue-rotate(-52deg) saturate(3.1) brightness(0.82) contrast(1.12);
+}
+
+/* Sweeping metallic ruby shine on the heart scratch card */
+@keyframes sweep-shine {
+  0% {
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  25% {
+    transform: translateX(180%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(180%) skewX(-20deg);
+  }
+}
+
+.scratch-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 224, 228, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: sweep-shine 3.8s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 15;
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 5s ease-in-out infinite;
+}
+
+/* Falling crimson rose petals */
+.rose-petal-fall {
+  position: absolute;
+  top: -32px;
+  will-change: transform, opacity;
+  animation-name: rosePetalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.rose-petal-sway {
+  will-change: transform;
+  animation-name: rosePetalSway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes rosePetalFall {
+  0% {
+    transform: translate3d(0, -5%, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 920px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rosePetalSway {
+  0% {
+    transform: translate3d(calc(var(--sway-x, 20px) * -0.6), 0, 0) rotate(-35deg) rotateX(0deg);
+  }
+  50% {
+    transform: translate3d(calc(var(--sway-x, 20px) * 0.5), 0, 0) rotate(25deg) rotateX(55deg);
+  }
+  100% {
+    transform: translate3d(var(--sway-x, 20px), 0, 0) rotate(70deg) rotateX(120deg);
+  }
+}
+
+/* Floating crimson hearts spawned on tap */
+.click-heart {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  background-color: #9B1B30;
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 9999;
+  animation: floatHeart 1s ease-out forwards;
+}
+
+.click-heart::before,
+.click-heart::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: #9B1B30;
+  border-radius: 50%;
+}
+
+.click-heart::before {
+  top: -6px;
+  left: 0;
+}
+
+.click-heart::after {
+  left: -6px;
+  top: 0;
+}
+
+@keyframes floatHeart {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(1.5) rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scratch-shine,
+  .animate-gentle-float,
+  .rose-petal-fall,
+  .rose-petal-sway,
+  .click-heart {
+    animation: none;
+  }
+}

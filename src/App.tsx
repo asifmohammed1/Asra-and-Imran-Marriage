@@ -841,6 +841,17 @@ export default function App() {
                 <p className="gld-script text-2xl sm:text-3xl text-[#7C1220]/90">
                   {data.footerLoveNote}
                 </p>
+                <p className="pt-4 font-sans text-[11px] tracking-[0.14em] text-[#7C1220]/70">
+                  &copy; {calendarParts.year}{' '}
+                  <a
+                    href="https://risingstar.gt.tc/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gld-cinzel font-semibold uppercase tracking-[0.16em] text-[#7C1220] hover:text-[#9B1B30] underline underline-offset-4 transition-colors"
+                  >
+                    Rising Star
+                  </a>
+                </p>
               </motion.div>
             </div>
 

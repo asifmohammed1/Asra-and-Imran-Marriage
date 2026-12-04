@@ -70,11 +70,10 @@ export const EngagementCountdown: React.FC<EngagementCountdownProps> = ({
       {parts.isPast ? (
         <div className="w-full border-y border-[#7C1220]/25 py-5 px-4">
           <p className="gld-cinzel text-xs uppercase tracking-[0.2em] font-bold text-[#7C1220]">
-            Saturday · 31st October 2026
+            Sunday · 20th December 2026
           </p>
           <p className="font-sans text-xs text-[#7C1220]/80 mt-1.5 leading-relaxed">
-            Celebrating our blessed engagement ({parts.days}{' '}
-            {parts.days === 1 ? 'day' : 'days'} since the ceremony, Insha Allah).
+            10th Rajjabul-Murajjab 1448 Hijri — Celebrating our blessed union, Insha Allah.
           </p>
         </div>
       ) : (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import {
+  Bus,
   CalendarPlus,
   Car,
   Check,
@@ -8,7 +9,6 @@ import {
   Copy,
   Gift,
   MapPin,
-  MoonStar,
   Share2,
   Shirt,
   Volume2,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import {
   INVITATION_DATA,
-  downloadEngagementIcs,
+  downloadWeddingIcs,
   getCalendarParts,
 } from './data/invitationData';
 import { useAmbientAudio } from './components/AmbientAudio';
@@ -49,7 +49,7 @@ function SectionBlock({
 export default function App() {
   const data = INVITATION_DATA;
   const [isOpened, setIsOpened] = useState(false);
-  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'nikah' | 'valima' | null>(null);
   const [sharedCopied, setSharedCopied] = useState(false);
 
   const { audioRef, isMuted, startMusic, playMusic, toggleMusic } = useAmbientAudio({
@@ -65,7 +65,6 @@ export default function App() {
     restDelta: 0.001,
   });
 
-  // Floating crimson hearts on tap/click (matching Shafi-Sana)
   useEffect(() => {
     const createHeart = (e: PointerEvent) => {
       const heart = document.createElement('div');
@@ -110,24 +109,25 @@ export default function App() {
       : 'text-[26px] md:text-[32px]';
 
   const coupleNames = `${firstPerson} & ${secondPerson}`;
-  const fullAddress = `${data.venueName}, ${data.venueAddress}`;
+  const nikahFullAddress = `${data.venueName}, ${data.venueAddress}`;
+  const valimaFullAddress = `${data.secondaryMapVenueName}, ${data.secondaryMapAddress}`;
 
-  const handleCopyAddress = async () => {
+  const handleCopyAddress = async (key: 'nikah' | 'valima', address: string) => {
     try {
-      await navigator.clipboard.writeText(fullAddress);
+      await navigator.clipboard.writeText(address);
     } catch {
-      // Fallback visual acknowledgement
+      // Fallback visual confirmation
     }
-    setCopiedAddress(true);
-    window.setTimeout(() => setCopiedAddress(false), 2400);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(null), 2400);
   };
 
   const handleShare = async () => {
-    const text = `You are cordially invited to the Engagement Ceremony of ${coupleNames} on Saturday, 31st October 2026 at ${fullAddress}.`;
+    const text = `You are cordially invited to the Marriage (Nikah) of ${coupleNames} on Sunday, 20th Dec 2026 (11:00 AM) at ${nikahFullAddress}, and Valima Dinner on Monday, 21st Dec 2026 (8:00 PM) at ${valimaFullAddress}.`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${coupleNames} — Engagement Invitation`,
+          title: `${coupleNames} — Nikah & Valima Invitation`,
           text,
           url: window.location.href,
         });
@@ -150,7 +150,7 @@ export default function App() {
     >
       <audio ref={audioRef} src={data.musicUrl} loop playsInline preload="auto" />
 
-      {/* Envelope Unboxing (Exact Shafi-Sana real video unboxing graded to Royal Crimson) */}
+      {/* Envelope Unboxing */}
       <AnimatePresence>
         {!isOpened && (
           <EnvelopeUnboxing
@@ -167,7 +167,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Main Invitation Container — Exact Shafi-Sana max-w-[480px] vertical folio */}
+      {/* Main Invitation Container */}
       {isOpened && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -175,7 +175,7 @@ export default function App() {
           transition={{ duration: 1 }}
           className="w-full max-w-[480px] mx-auto relative min-h-screen shadow-2xl bg-[#FBF0F1]"
         >
-          {/* Subtle top crimson reading progress bar */}
+          {/* Top crimson reading progress indicator */}
           <motion.div
             aria-hidden="true"
             style={{ scaleX, transformOrigin: '0% 50%' }}
@@ -198,7 +198,7 @@ export default function App() {
 
           {/* 1. Hero Section */}
           <section
-            id="engagement-invitation-main"
+            id="nikah-invitation-main"
             style={{ colorScheme: 'only light' }}
             className="relative z-50 w-full aspect-[9/16] flex flex-col items-center justify-start pt-24 bg-[#FBF0F1]"
           >
@@ -257,10 +257,8 @@ export default function App() {
               </div>
             </motion.div>
 
-            {/* Bottom blend gradient into section 2 */}
             <div className="absolute -bottom-6 w-full h-28 md:h-[20%] bg-gradient-to-t from-[#FBF0F1] via-[#FBF0F1]/85 to-transparent z-10 pointer-events-none" />
 
-            {/* Swaying crimson-tinted floral corners (exact Shafi-Sana placement) */}
             <motion.div
               className="absolute -bottom-[3%] -left-[8%] w-[48%] z-50 pointer-events-none"
               animate={{ rotate: [-2, 2, -2], scale: [1, 1.03, 1] }}
@@ -286,7 +284,6 @@ export default function App() {
               />
             </motion.div>
 
-            {/* Scroll down cue */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -338,7 +335,7 @@ export default function App() {
             </motion.div>
           </SectionBlock>
 
-          {/* 3. Couple Welcome Image (Surah An-Naba 78:8 & Engagement Rings) */}
+          {/* 3. Couple Welcome Image */}
           <SectionBlock>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -349,7 +346,7 @@ export default function App() {
               <div className="w-full max-w-[85%] aspect-[4/5] rounded-[24px] border-[4px] border-[#7C1220]/55 overflow-hidden relative shadow-md bg-[#FBF0F1]">
                 <img
                   src={data.assets.welcomeImage}
-                  alt="And We created you in pairs — Engagement rings on Quran"
+                  alt="And We created you in pairs — Rings on Quran"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -408,7 +405,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* First Person: Asra */}
+                  {/* Asra */}
                   <h3 className="gld-script text-[34px] sm:text-[38px] md:text-[42px] text-[#7C1220] mt-0.5 mb-0 leading-tight drop-shadow-sm">
                     {firstFormalName}
                   </h3>
@@ -431,7 +428,7 @@ export default function App() {
                     With
                   </p>
 
-                  {/* Second Person: Imran */}
+                  {/* Imran */}
                   <h3 className="gld-script text-[34px] sm:text-[38px] md:text-[42px] text-[#7C1220] mb-0 leading-tight drop-shadow-sm">
                     {secondFormalName}
                   </h3>
@@ -491,20 +488,20 @@ export default function App() {
                 weekday={calendarParts.weekday}
                 day={calendarParts.day}
                 monthYear={calendarParts.monthYear}
-                onAddToCalendar={() => downloadEngagementIcs(data)}
+                onAddToCalendar={() => downloadWeddingIcs(data)}
               />
             </motion.div>
           </SectionBlock>
 
-          {/* 6. Live Countdown Enhancement */}
+          {/* 6. Live Countdown to Nikah (Sunday, 20th Dec 2026 · 11:00 AM IST) */}
           <SectionBlock className="!py-8">
             <EngagementCountdown
-              targetIso="2026-10-31T13:00:00+05:30"
+              targetIso="2026-12-20T11:00:00+05:30"
               dividerSrc={data.assets.divider}
             />
           </SectionBlock>
 
-          {/* 7. Engagement Events Timeline */}
+          {/* 7. Wedding Events Timeline (Manja · Nikah · Valima Dinner) */}
           <SectionBlock>
             <WeddingTimeline
               items={data.programTimeline}
@@ -513,7 +510,7 @@ export default function App() {
             />
           </SectionBlock>
 
-          {/* 8. Primary Venue (Engagement: GMR Gardens, Parkal, Warangal) */}
+          {/* 8. Primary Venue (Nikah: G.M.R. Gardens, Parkal, Dist. Hanamkonda) */}
           <SectionBlock>
             <motion.div
               initial={{ opacity: 0 }}
@@ -536,13 +533,16 @@ export default function App() {
                 <h3 className="gld-cinzel font-bold text-2xl md:text-3xl tracking-widest text-[#7C1220] mb-1">
                   {data.venueName}
                 </h3>
-                <p className="gld-cinzel text-xs uppercase tracking-[0.2em] text-[#7C1220]/75 mb-2">
+                <p className="gld-cinzel text-xs uppercase tracking-[0.18em] text-[#7C1220]/75 mb-2 max-w-[310px] leading-relaxed">
                   {data.venueAddress}
                 </p>
-                <p className="font-sans text-xs md:text-sm text-[#7C1220]/85 tracking-wide">
-                  Saturday, 31st Oct 2026 · {data.eventTimeNote}
+                <p className="font-sans text-xs md:text-sm text-[#7C1220]/90 tracking-wide font-medium">
+                  Sunday, 20th Dec 2026 · {data.eventTime}
                 </p>
-                <p className="gld-cinzel text-[11px] uppercase tracking-[0.18em] text-[#9B1B30] font-semibold mt-1">
+                <p className="font-sans text-[11px] italic text-[#7C1220]/75 mt-0.5">
+                  ({data.eventHijriDate})
+                </p>
+                <p className="gld-cinzel text-[11px] uppercase tracking-[0.18em] text-[#9B1B30] font-semibold mt-1.5">
                   {data.mealNote}
                 </p>
               </div>
@@ -556,7 +556,7 @@ export default function App() {
                     style={{ border: 0 }}
                     allowFullScreen
                     loading="lazy"
-                    title="GMR Gardens Parkal Venue Satellite Map Preview"
+                    title="G.M.R. Gardens Parkal Nikah Venue Satellite Map Preview"
                     className="w-full h-full"
                   />
                 </div>
@@ -584,18 +584,18 @@ export default function App() {
                 </a>
                 <button
                   type="button"
-                  onClick={handleCopyAddress}
+                  onClick={() => handleCopyAddress('nikah', nikahFullAddress)}
                   className="inline-flex items-center justify-center gap-2 text-[11px] gld-cinzel uppercase tracking-[0.18em] text-[#7C1220]/80 hover:text-[#7C1220] py-1.5 px-3 cursor-pointer"
                 >
-                  {copiedAddress ? (
+                  {copiedKey === 'nikah' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#9B1B30]" />
-                      <span>Venue Address Copied</span>
+                      <span>Nikah Address Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Venue Address</span>
+                      <span>Copy Nikah Address</span>
                     </>
                   )}
                 </button>
@@ -603,7 +603,102 @@ export default function App() {
             </motion.div>
           </SectionBlock>
 
-          {/* 9. Guest Logistics */}
+          {/* 9. Secondary Venue (Valima Dinner: N.V.R. Gardens, Thimmapur, Mancherial) */}
+          {data.useSecondaryMap && (
+            <SectionBlock>
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                className="w-full flex flex-col items-center text-center"
+              >
+                <h2 className="gld-script text-[40px] md:text-[46px] text-center text-[#7C1220] mb-1">
+                  {data.secondaryMapTitle}
+                </h2>
+                <div className="flex justify-center mb-8 w-full">
+                  <img
+                    src={data.assets.divider}
+                    alt="divider"
+                    className="h-[20px] md:h-[25px] object-contain opacity-90 drop-shadow-sm crimson-ornament"
+                  />
+                </div>
+
+                <div className="mb-8 flex flex-col items-center">
+                  <h3 className="gld-cinzel font-bold text-2xl md:text-3xl tracking-widest text-[#7C1220] mb-1">
+                    {data.secondaryMapVenueName}
+                  </h3>
+                  <p className="gld-cinzel text-xs uppercase tracking-[0.18em] text-[#7C1220]/75 mb-2 max-w-[310px] leading-relaxed">
+                    {data.secondaryMapAddress}
+                  </p>
+                  <p className="font-sans text-xs md:text-sm text-[#7C1220]/90 tracking-wide font-medium">
+                    Monday, 21st Dec 2026 · {data.secondaryEventTime}
+                  </p>
+                  <p className="font-sans text-[11px] italic text-[#7C1220]/75 mt-0.5">
+                    ({data.secondaryHijriDate})
+                  </p>
+                  <p className="gld-cinzel text-[11px] uppercase tracking-[0.18em] text-[#9B1B30] font-semibold mt-1.5">
+                    {data.secondaryMealNote}
+                  </p>
+                </div>
+
+                <div className="w-full max-w-[90%] md:max-w-md relative mb-12">
+                  <div className="w-full aspect-[4/3] rounded-[24px] border-[2px] border-[#7C1220]/50 overflow-hidden relative z-10 shadow-sm bg-[#FBF0F1]">
+                    <iframe
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                        data.secondaryVenueQuery
+                      )}&t=k&z=17&ie=UTF8&output=embed`}
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      title="N.V.R. Gardens Mancherial Valima Venue Satellite Map Preview"
+                      className="w-full h-full"
+                    />
+                  </div>
+                  <img
+                    src={data.assets.cardBorder}
+                    alt="border top"
+                    className="absolute -top-[34px] left-1/2 -translate-x-1/2 w-[55%] h-auto object-contain z-20 pointer-events-none crimson-ornament"
+                  />
+                  <img
+                    src={data.assets.cardBorder}
+                    alt="border bottom"
+                    className="absolute -bottom-[34px] left-1/2 -translate-x-1/2 w-[55%] h-auto object-contain z-20 pointer-events-none rotate-180 crimson-ornament"
+                  />
+                </div>
+
+                <div className="flex flex-col items-center gap-3 w-full">
+                  <a
+                    href={data.secondaryMapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-3 w-full max-w-[250px] py-4 border border-[#7C1220] text-[#FBF0F1] bg-[#7C1220] hover:bg-transparent hover:text-[#7C1220] transition-colors gld-cinzel text-[13px] uppercase tracking-widest shadow-md"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>Get Directions</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyAddress('valima', valimaFullAddress)}
+                    className="inline-flex items-center justify-center gap-2 text-[11px] gld-cinzel uppercase tracking-[0.18em] text-[#7C1220]/80 hover:text-[#7C1220] py-1.5 px-3 cursor-pointer"
+                  >
+                    {copiedKey === 'valima' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#9B1B30]" />
+                        <span>Valima Address Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Valima Address</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.div>
+            </SectionBlock>
+          )}
+
+          {/* 10. Guest Logistics */}
           <SectionBlock>
             <div className="w-full max-w-2xl mx-auto space-y-12">
               <motion.div
@@ -627,12 +722,12 @@ export default function App() {
                 viewport={{ once: true }}
                 className="flex flex-col items-center text-center"
               >
-                <MoonStar className="w-8 h-8 mb-4 text-[#7C1220] opacity-85" />
+                <Bus className="w-8 h-8 mb-4 text-[#7C1220] opacity-85" />
                 <h3 className="gld-cinzel font-bold text-xl uppercase tracking-widest mb-3">
-                  Zohar Namaz
+                  Directions
                 </h3>
                 <p className="font-sans text-sm opacity-80 max-w-[260px] leading-relaxed whitespace-pre-line">
-                  {data.prayerInfo}
+                  {data.transportationInfo}
                 </p>
               </motion.div>
 
@@ -668,20 +763,25 @@ export default function App() {
             </div>
           </SectionBlock>
 
-          {/* 10. Smart RSVP & Duas Wall */}
+          {/* 11. Smart RSVP & Duas Wall */}
           <SectionBlock className="!pb-24">
             <RsvpSection
               coupleNames={coupleNames}
               mainEventTitle={data.eventType}
               mainEventDate={data.eventDate}
-              mainEventTime={data.eventTimeNote}
-              mainEventVenue={fullAddress}
+              mainEventTime={data.eventTime}
+              mainEventVenue={nikahFullAddress}
+              secondaryEventTitle={data.secondaryMapTitle}
+              secondaryEventDate={data.secondaryEventDate}
+              secondaryEventTime={data.secondaryEventTime}
+              secondaryEventVenue={valimaFullAddress}
+              preWeddingEvents={data.preWeddingEvents}
               dividerSrc={data.assets.divider}
               initialCount={data.initialRsvpCount}
             />
           </SectionBlock>
 
-          {/* 11. Closing & Footer (Exact Shafi-Sana swaying corner florals in Royal Crimson) */}
+          {/* 12. Closing & Footer */}
           <SectionBlock className="!py-24 !pb-36 !overflow-visible">
             <div className="flex flex-col items-center text-center w-full max-w-md mx-auto relative z-10">
               <p className="gld-cinzel text-xs tracking-widest uppercase opacity-85 mb-10 text-center max-w-[280px] leading-relaxed text-[#7C1220] whitespace-pre-line">
@@ -699,19 +799,18 @@ export default function App() {
                   <span>{secondPerson}</span>
                 </motion.div>
                 <span className="font-sans text-[8px] uppercase tracking-[0.3em] text-[#7C1220]/65 font-black block mt-4">
-                  Insha Allah • {calendarParts.year}
+                  Bound In Pair • {calendarParts.year}
                 </span>
               </div>
 
-              {/* Save Date & Share Invite Actions */}
               <div className="mt-8 flex items-center justify-center gap-3 relative z-10">
                 <button
                   type="button"
-                  onClick={() => downloadEngagementIcs(data)}
+                  onClick={() => downloadWeddingIcs(data)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#7C1220]/40 text-[10px] gld-cinzel uppercase tracking-[0.18em] text-[#7C1220] hover:bg-[#7C1220] hover:text-[#FBF0F1] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" />
-                  <span>Save Date</span>
+                  <span>Save Dates</span>
                 </button>
                 <button
                   type="button"

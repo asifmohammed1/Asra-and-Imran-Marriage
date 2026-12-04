@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Calendar, Check, Heart, MapPin, Users } from 'lucide-react';
+import type { PreWeddingEvent } from '../data/invitationData';
 import { formatDisplayDate } from '../data/invitationData';
 
 interface RsvpSectionProps {
@@ -9,6 +10,11 @@ interface RsvpSectionProps {
   mainEventDate: string;
   mainEventTime: string;
   mainEventVenue: string;
+  secondaryEventTitle?: string;
+  secondaryEventDate?: string;
+  secondaryEventTime?: string;
+  secondaryEventVenue?: string;
+  preWeddingEvents?: PreWeddingEvent[];
   dividerSrc: string;
   initialCount: number;
 }
@@ -17,18 +23,20 @@ interface GuestWish {
   id: string;
   name: string;
   attendance: 'attending' | 'regretfully decline';
+  events: string[];
   guests: number;
   notes: string;
   createdAt: string;
 }
 
-const STORAGE_KEY = 'asra_imran_rsvps_v2';
+const STORAGE_KEY = 'asra_imran_wedding_rsvps_v3';
 
 const DEFAULT_WISHES: GuestWish[] = [
   {
     id: 'family-1',
     name: 'Regonda & Mancherial Families',
     attendance: 'attending',
+    events: ['Manja', 'Nikah Ceremony', 'Valima Dinner'],
     guests: 10,
     notes:
       'May Allah bless Asra & Imran with lifelong love, barakah, and togetherness. Ameen!',
@@ -38,9 +46,10 @@ const DEFAULT_WISHES: GuestWish[] = [
     id: 'family-2',
     name: 'Dear Relatives & Friends',
     attendance: 'attending',
+    events: ['Nikah Ceremony', 'Valima Dinner'],
     guests: 6,
     notes:
-      'Looking forward to celebrating your Engagement Ceremony at GMR Gardens, Insha Allah.',
+      'Looking forward to celebrating your Nikah at G.M.R. Gardens and Valima at N.V.R. Gardens, Insha Allah.',
     createdAt: 'Warm Wishes',
   },
 ];
@@ -51,12 +60,46 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   mainEventDate,
   mainEventTime,
   mainEventVenue,
+  secondaryEventTitle,
+  secondaryEventDate,
+  secondaryEventTime,
+  secondaryEventVenue,
+  preWeddingEvents = [],
   dividerSrc,
   initialCount,
 }) => {
+  const allEvents = [
+    ...preWeddingEvents.map((e) => ({
+      title: e.title,
+      date: e.date,
+      time: e.time,
+      venue: e.venue,
+    })),
+    {
+      title: mainEventTitle,
+      date: mainEventDate,
+      time: mainEventTime,
+      venue: mainEventVenue,
+    },
+    ...(secondaryEventTitle
+      ? [
+          {
+            title: secondaryEventTitle,
+            date: secondaryEventDate || '',
+            time: secondaryEventTime || '',
+            venue: secondaryEventVenue || '',
+          },
+        ]
+      : []),
+  ];
+
   const [name, setName] = useState('');
   const [adultsCount, setAdultsCount] = useState(2);
   const [childrenCount, setChildrenCount] = useState(0);
+  const [attendingEvents, setAttendingEvents] = useState<string[]>([
+    mainEventTitle,
+    ...(secondaryEventTitle ? [secondaryEventTitle] : []),
+  ]);
   const [attendance, setAttendance] = useState<'attending' | 'regretfully decline'>('attending');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -78,6 +121,23 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     }
   }, []);
 
+  const toggleEvent = (title: string) => {
+    setAttendance('attending');
+    setAttendingEvents((prev) =>
+      prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]
+    );
+  };
+
+  const handleDeclineToggle = (checked: boolean) => {
+    if (checked) {
+      setAttendance('regretfully decline');
+      setAttendingEvents([]);
+    } else {
+      setAttendance('attending');
+      setAttendingEvents([mainEventTitle]);
+    }
+  };
+
   const confirmedCount = Math.max(
     initialCount,
     wishes.reduce((sum, item) => sum + (item.attendance === 'attending' ? item.guests : 0), 0)
@@ -89,16 +149,18 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     if (!trimmed) return;
     setSubmitting(true);
 
-    const totalGuests = attendance === 'attending' ? adultsCount + childrenCount : 0;
+    const isAttending = attendance === 'attending' && attendingEvents.length > 0;
+    const totalGuests = isAttending ? adultsCount + childrenCount : 0;
     const newEntry: GuestWish = {
       id: `rsvp-${Date.now()}`,
       name: trimmed,
-      attendance,
+      attendance: isAttending ? 'attending' : 'regretfully decline',
+      events: isAttending ? attendingEvents : [],
       guests: totalGuests,
       notes:
         notes.trim() ||
-        (attendance === 'attending'
-          ? 'Joyfully accepting! May Allah bless Asra & Imran always.'
+        (isAttending
+          ? `Joyfully joining for ${attendingEvents.join(' & ')}! May Allah bless Asra & Imran always.`
           : 'Unable to attend in person, sending heartfelt duas and warm wishes.'),
       createdAt: 'Just now',
     };
@@ -112,8 +174,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     }
 
     setSummaryText(
-      attendance === 'attending'
-        ? `JazakAllah Khair, ${trimmed}! We look forward to celebrating with your party of ${totalGuests} at ${mainEventVenue}.`
+      isAttending
+        ? `JazakAllah Khair, ${trimmed}! We look forward to celebrating ${attendingEvents.join(', ')} with your party of ${totalGuests}.`
         : `Thank you for letting us know, ${trimmed}. You will be in our hearts and prayers on our special day.`
     );
 
@@ -139,7 +201,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
       </div>
 
       <p className="font-sans text-xs md:text-sm text-[#7C1220]/80 max-w-[290px] leading-relaxed mb-3">
-        Your presence would make our day complete. Kindly let us know if you will be joining us.
+        Your presence would make our celebration complete. Kindly let us know which events you will
+        be joining.
       </p>
 
       <div className="flex items-center justify-center gap-1.5 text-[11px] gld-cinzel uppercase tracking-[0.16em] text-[#7C1220]/80 mb-7 tabular-nums">
@@ -235,66 +298,77 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
             )}
           </div>
 
-          {/* Attendance Selection Cards matching Shafi-Sana */}
+          {/* Multi-Event Checkboxes matching Shafi-Sana */}
           <div className="space-y-3 pt-2 text-left">
             <p className="text-[11px] uppercase tracking-widest text-[#7C1220] font-semibold opacity-85 pl-1">
-              Will you be joining us?
+              Which celebrations will you be joining?
             </p>
             <div className="flex flex-col gap-2.5">
-              <label
-                className={`flex items-start gap-3.5 p-3.5 border rounded-xl cursor-pointer transition-all ${
-                  attendance === 'attending'
-                    ? 'border-[#9B1B30] bg-[#9B1B30]/[0.07]'
-                    : 'border-[#7C1220]/25 hover:border-[#7C1220]/50 hover:bg-[#7C1220]/[0.03]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="attendance"
-                  checked={attendance === 'attending'}
-                  onChange={() => setAttendance('attending')}
-                  className="sr-only"
-                />
-                <span
-                  className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                    attendance === 'attending'
-                      ? 'bg-[#9B1B30] border-[#9B1B30] text-[#FBF0F1]'
-                      : 'border-[#7C1220]/45 bg-transparent'
-                  }`}
-                >
-                  {attendance === 'attending' && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
-                </span>
-                <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-sm font-bold text-[#7C1220]">
-                    Joyfully Accepts — {mainEventTitle}
-                  </span>
-                  <div className="mt-1 space-y-1 text-[11px] text-[#7C1220]/75">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3 h-3 shrink-0" />
-                      <span>
-                        {formatDisplayDate(mainEventDate)} · {mainEventTime}
-                      </span>
+              {allEvents.map((ev) => {
+                const checked = attendance === 'attending' && attendingEvents.includes(ev.title);
+                return (
+                  <label
+                    key={ev.title}
+                    className={`flex items-start gap-3.5 p-3.5 border rounded-xl cursor-pointer transition-all ${
+                      checked
+                        ? 'border-[#9B1B30] bg-[#9B1B30]/[0.07]'
+                        : 'border-[#7C1220]/25 hover:border-[#7C1220]/50 hover:bg-[#7C1220]/[0.03]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleEvent(ev.title)}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                        checked
+                          ? 'bg-[#9B1B30] border-[#9B1B30] text-[#FBF0F1]'
+                          : 'border-[#7C1220]/45 bg-transparent'
+                      }`}
+                    >
+                      {checked && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
+                    </span>
+                    <div className="flex flex-col flex-1 min-w-0">
+                      <span className="text-sm font-bold text-[#7C1220]">{ev.title}</span>
+                      {(ev.date || ev.time || ev.venue) && (
+                        <div className="mt-1 space-y-1 text-[11px] text-[#7C1220]/75">
+                          {(ev.date || ev.time) && (
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="w-3 h-3 shrink-0" />
+                              <span>
+                                {ev.date ? formatDisplayDate(ev.date) : ''}
+                                {ev.date && ev.time ? ' · ' : ''}
+                                {ev.time}
+                              </span>
+                            </div>
+                          )}
+                          {ev.venue && (
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{ev.venue}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{mainEventVenue}</span>
-                    </div>
-                  </div>
-                </div>
-              </label>
+                  </label>
+                );
+              })}
 
+              {/* Unable to Attend Option */}
               <label
-                className={`flex items-start gap-3.5 p-3.5 border rounded-xl cursor-pointer transition-all ${
+                className={`flex items-start gap-3.5 p-3.5 border rounded-xl cursor-pointer transition-all mt-1 ${
                   attendance === 'regretfully decline'
                     ? 'border-[#9B1B30] bg-[#9B1B30]/[0.07]'
                     : 'border-[#7C1220]/25 hover:border-[#7C1220]/50'
                 }`}
               >
                 <input
-                  type="radio"
-                  name="attendance"
+                  type="checkbox"
                   checked={attendance === 'regretfully decline'}
-                  onChange={() => setAttendance('regretfully decline')}
+                  onChange={(e) => handleDeclineToggle(e.target.checked)}
                   className="sr-only"
                 />
                 <span
@@ -309,7 +383,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   )}
                 </span>
                 <span className="text-sm font-semibold text-[#7C1220]">
-                  Regretfully declines — sending all the very best &amp; duas
+                  Thank you! All the very best, unable to attend :)
                 </span>
               </label>
             </div>

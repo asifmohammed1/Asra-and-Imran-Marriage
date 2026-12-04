@@ -25,7 +25,7 @@ export const WeddingTimeline: React.FC<WeddingTimelineProps> = ({
   return (
     <div className="w-full max-w-[440px] mx-auto flex flex-col items-center">
       <h2 className="gld-script text-[40px] md:text-[46px] text-center text-[#7C1220] mb-1">
-        Engagement Events
+        Wedding Events
       </h2>
       <div className="flex justify-center mb-10 w-full">
         <img

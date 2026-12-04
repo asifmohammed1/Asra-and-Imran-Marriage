@@ -28,8 +28,8 @@ export interface InvitationConfig {
   brideLocation: string;
   swapNames: boolean;
   eventDate: string;
+  eventHijriDate: string;
   eventTime: string;
-  eventTimeNote: string;
   mealNote: string;
   venueName: string;
   venueAddress: string;
@@ -37,6 +37,15 @@ export interface InvitationConfig {
   primaryMapTitle: string;
   googleMapLink: string;
   useSecondaryMap: boolean;
+  secondaryMapTitle: string;
+  secondaryMapVenueName: string;
+  secondaryMapAddress: string;
+  secondaryVenueQuery: string;
+  secondaryEventDate: string;
+  secondaryHijriDate: string;
+  secondaryEventTime: string;
+  secondaryMealNote: string;
+  secondaryMapLink: string;
   inviteTitle: string;
   inviteParagraph: string;
   welcomeMessageArabic: string;
@@ -45,7 +54,7 @@ export interface InvitationConfig {
   preWeddingEvents: PreWeddingEvent[];
   programTimeline: TimelineItem[];
   dressCode: string;
-  prayerInfo: string;
+  transportationInfo: string;
   parkingInfo: string;
   giftMessage: string;
   closingMessage: string;
@@ -67,8 +76,8 @@ export interface InvitationConfig {
 }
 
 export const INVITATION_DATA: InvitationConfig = {
-  templateSlug: 'asra-imran-engagement',
-  eventType: 'Engagement Ceremony',
+  templateSlug: 'asra-imran-nikah-valima',
+  eventType: 'Nikah Ceremony',
   brideName: 'Asra',
   brideFormalName: 'Asra',
   brideGuardianText: 'Daughter of',
@@ -79,58 +88,69 @@ export const INVITATION_DATA: InvitationConfig = {
   groomGuardianText: 'Son of',
   groomParents: 'Samdani & Hazeera',
   groomLocation: 'Mancherial',
-  // Asra first, Imran second — matching asra-imran-engagement.netlify.app
   swapNames: true,
-  eventDate: '2026-10-31',
-  eventTime: '01:00 PM',
-  eventTimeNote: '01:00 PM : Zohar Namaz',
+  eventDate: '2026-12-20',
+  eventHijriDate: '10th Rajjabul-Murajjab 1448 Hijri',
+  eventTime: '11:00 AM',
   mealNote: 'Lunch Follows',
-  venueName: 'GMR Gardens',
-  venueAddress: 'Parkal, Warangal',
+  venueName: 'G.M.R. Gardens',
+  venueAddress: 'Bhupalpally Road, Parkal, Dist. Hanamkonda',
   venueCoords: '18.203856,79.7105145',
-  primaryMapTitle: 'Engagement',
+  primaryMapTitle: 'Nikah',
   googleMapLink: 'https://maps.app.goo.gl/M22hjtfN2Z2LyrYk7',
-  useSecondaryMap: false,
-  inviteTitle: 'YOU ARE INVITED TO THE ENGAGEMENT CEREMONY OF',
+  useSecondaryMap: true,
+  secondaryMapTitle: 'Valima Dinner',
+  secondaryMapVenueName: 'N.V.R. Gardens',
+  secondaryMapAddress: 'Function Hall, Padmavathi Colony, Thimmapur, Mancherial',
+  secondaryVenueQuery: 'NVR Gardens, Padmavathi Colony, Thimmapur, Mancherial, Telangana',
+  secondaryEventDate: '2026-12-21',
+  secondaryHijriDate: '11th Rajjabul-Murajjab 1448 Hijri',
+  secondaryEventTime: '08:00 PM',
+  secondaryMealNote: 'Dinner Follows',
+  secondaryMapLink:
+    'https://www.google.com/maps/search/?api=1&query=NVR+Gardens,+Padmavathi+Colony,+Thimmapur,+Mancherial,+Telangana',
+  inviteTitle: 'YOU ARE INVITED TO THE NIKKAH CEREMONY OF',
   inviteParagraph:
-    'With the blessings of Allah and the love of our families, we cordially invite you to grace the auspicious occasion of our Engagement Ceremony.',
+    'With the blessings of Allah and the love of our families, we joyfully invite you to witness the beginning of our forever.',
   welcomeMessageArabic: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا',
   welcomeMessageTranslation:
     '“And among His signs is that He created for you mates from among yourselves.” — Surah Ar-Rum (30:21)',
-  revealTitle: 'The Engagement Date',
-  preWeddingEvents: [],
+  revealTitle: 'The Nikah Date',
+  preWeddingEvents: [
+    {
+      title: 'Manja',
+      date: '2026-12-19',
+      time: '07:00 PM',
+      venue: '',
+      message: 'Traditional Manja celebration on Saturday, 19th December 2026.',
+    },
+  ],
   programTimeline: [
     {
-      date: '31st Oct',
-      time: '12:30 PM',
-      event: 'Guest Welcome',
-      subtitle: 'Warm gathering at GMR Gardens',
+      date: '19th Dec',
+      time: '07:00 PM',
+      event: 'Manja',
+      subtitle: 'Saturday Evening Celebration',
     },
     {
-      date: '31st Oct',
-      time: '01:00 PM',
-      event: 'Zohar Namaz',
-      subtitle: 'Congregational Prayer & Duas',
+      date: '20th Dec',
+      time: '11:00 AM',
+      event: 'Nikah',
+      subtitle: '10th Rajjabul-Murajjab 1448 H · Lunch Follows',
     },
     {
-      date: '31st Oct',
-      time: '01:45 PM',
-      event: 'Engagement',
-      subtitle: 'Ring Exchange & Family Blessings',
-    },
-    {
-      date: '31st Oct',
-      time: '02:30 PM',
-      event: 'Lunch Follows',
-      subtitle: 'Royal Feast with Family & Friends',
+      date: '21st Dec',
+      time: '08:00 PM',
+      event: 'Valima Dinner',
+      subtitle: '11th Rajjabul-Murajjab 1448 H · Dinner Follows',
     },
   ],
   dressCode:
     'Traditional and festive attire is warmly encouraged. Shades of crimson, ivory, or classic elegance complement the celebration.',
-  prayerInfo:
-    'Thoughtful Zohar Namaz prayer arrangements will be available at GMR Gardens at 01:00 PM.',
+  transportationInfo:
+    'Both G.M.R. Gardens (Bhupalpally Road, Parkal) and N.V.R. Gardens (Thimmapur, Mancherial) are easily accessible via main roads with direct Google Maps navigation.',
   parkingInfo:
-    'Spacious guest parking is available right at the entrance of GMR Gardens, Parkal, Warangal.',
+    'Spacious guest parking is available right at the entrance of G.M.R. Gardens, Parkal and N.V.R. Gardens, Mancherial.',
   giftMessage:
     'Your heartfelt duas and gracious presence are the greatest gifts as Asra & Imran begin this blessed journey together.',
   closingMessage: 'JazakAllah Khair — May Allah bless this union, Insha Allah.',
@@ -164,7 +184,7 @@ export function formatDisplayDate(dateStr: string): string {
 export function getCalendarParts(dateStr: string) {
   const parts = dateStr.split('-').map((n) => parseInt(n, 10));
   if (parts.length !== 3 || parts.some(isNaN)) {
-    return { weekday: 'Saturday', day: '31', monthYear: 'October 2026', year: '2026' };
+    return { weekday: 'Sunday', day: '20', monthYear: 'December 2026', year: '2026' };
   }
   const date = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
   return {
@@ -177,36 +197,59 @@ export function getCalendarParts(dateStr: string) {
 
 export function getTimelineImage(eventTitle: string): string {
   const lower = eventTitle.toLowerCase();
+  if (lower.includes('manja') || lower.includes('manjha') || lower.includes('haldi')) {
+    return '/images/invitation/events/manjha.png';
+  }
+  if (lower.includes('mehendi') || lower.includes('mehndi') || lower.includes('henna')) {
+    return '/images/invitation/events/mehendi.png';
+  }
+  if (lower.includes('nikah') || lower.includes('nikkah') || lower.includes('marriage')) {
+    return '/images/invitation/events/nikah.png';
+  }
+  if (lower.includes('valima') || lower.includes('walima') || lower.includes('dinner')) {
+    return '/images/invitation/events/valima.png';
+  }
   if (lower.includes('welcome') || lower.includes('arrival')) {
     return '/images/invitation/events/welcome.png';
   }
-  if (lower.includes('zohar') || lower.includes('namaz') || lower.includes('dua') || lower.includes('prayer')) {
+  if (lower.includes('dua') || lower.includes('prayer')) {
     return '/images/invitation/events/dua.png';
-  }
-  if (lower.includes('engagement') || lower.includes('nikah') || lower.includes('ring')) {
-    return '/images/invitation/events/nikah.png';
-  }
-  if (lower.includes('lunch') || lower.includes('feast') || lower.includes('dinner') || lower.includes('valima')) {
-    return '/images/invitation/events/valima.png';
   }
   return '/images/invitation/eternal-duas/calendar.webp';
 }
 
-export function downloadEngagementIcs(data: InvitationConfig) {
+export function downloadWeddingIcs(data: InvitationConfig) {
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Asra and Imran Engagement//EN',
+    'PRODID:-//Asra and Imran Wedding//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:asra-imran-engagement-20261031@invitation',
-    'DTSTAMP:20260101T000000Z',
-    'DTSTART:20261031T073000Z',
-    'DTEND:20261031T113000Z',
-    `SUMMARY:${data.brideName} & ${data.groomName} — ${data.eventType}`,
+    'UID:asra-imran-manja-20261219@invitation',
+    'DTSTAMP:20261201T000000Z',
+    'DTSTART:20261219T133000Z',
+    'DTEND:20261219T163000Z',
+    `SUMMARY:${data.brideName} & ${data.groomName} — Manja`,
+    'DESCRIPTION:Manja celebration on Saturday, 19th December 2026 at 7:00 PM.',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:asra-imran-nikah-20261220@invitation',
+    'DTSTAMP:20261201T000000Z',
+    'DTSTART:20261220T053000Z',
+    'DTEND:20261220T093000Z',
+    `SUMMARY:${data.brideName} & ${data.groomName} — Nikah Ceremony`,
     `LOCATION:${data.venueName}, ${data.venueAddress}`,
-    `DESCRIPTION:${data.eventTimeNote} · ${data.mealNote}. Directions: ${data.googleMapLink}`,
+    `DESCRIPTION:Sunday, 20th December 2026 (${data.eventHijriDate}) at ${data.eventTime}. ${data.mealNote}. Map: ${data.googleMapLink}`,
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:asra-imran-valima-20261221@invitation',
+    'DTSTAMP:20261201T000000Z',
+    'DTSTART:20261221T143000Z',
+    'DTEND:20261221T180000Z',
+    `SUMMARY:${data.brideName} & ${data.groomName} — Valima Dinner`,
+    `LOCATION:${data.secondaryMapVenueName}, ${data.secondaryMapAddress}`,
+    `DESCRIPTION:Monday, 21st December 2026 (${data.secondaryHijriDate}) at ${data.secondaryEventTime}. ${data.secondaryMealNote}.`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -215,7 +258,7 @@ export function downloadEngagementIcs(data: InvitationConfig) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Asra-and-Imran-Engagement.ics';
+  link.download = 'Asra-and-Imran-Wedding.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
